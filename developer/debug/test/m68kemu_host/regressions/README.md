@@ -860,6 +860,13 @@ includes without compiling or executing a test. These focused checks do not
 call graphics.library, model native struct layouts, execute the CPU, or
 qualify a complete library or application.
 
+## Datatype object lifetime
+
+`make test-datatypes-rdt1` checks the BOOPSI stand-in returned by
+`NewDTObjectA()`, filename validation, clipboard units, sources that
+need no filename and disposal of the stand-in. The optional sanitizer
+target runs the same fixture with ASan and UBSan.
+
 ## Generated shadow layouts
 
 Run from the repository root:

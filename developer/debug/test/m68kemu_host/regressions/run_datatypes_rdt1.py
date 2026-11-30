@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""Check the production datatype object lifecycle thunks."""
+"""Run the production datatypes.library thunks and BOOPSI stand-in code (RDT1) on IBrowse's ordinary ILBM calls."""
 # Copyright (C) 2026, The AROS Development Team. All rights reserved.
+# The thunks, the stand-in code (m68k_object_of and the class helpers it uses, forget_object, value_to_m68k) and
+# DTM_PROCLAYOUT come verbatim from m68kemu_boopsi.c, the memory accessors from m68kemu_intern.h; datatypes, the
+# shadow table, the heap and the CPU registers are fixture doubles.
 import argparse
 import importlib.util
 import os
@@ -10,11 +13,13 @@ import shlex
 import subprocess  # nosec B404 - the developer explicitly selects a compiler
 import tempfile
 
-ACCESSORS = ('m68k_in_mem', 'm68k_read32', 'm68k_write_allowed', 'm68k_write16',
+ACCESSORS = ('m68k_in_mem', 'm68k_read16', 'm68k_read32', 'm68k_write_allowed', 'm68k_write16',
              'm68k_write32', 'm68k_to_host', 'm68k_to_host_or_shadow')
-DEFINES = ('O_HEADER', 'O_BODY', 'CL_SIZE', 'CL_ENTRY', 'CL_ID', 'SHADOW_BOBJ', 'SHADOW_BCLASS')
+DEFINES = ('O_HEADER', 'O_BODY', 'CL_SIZE', 'CL_ENTRY', 'CL_ID', 'SHADOW_BOBJ', 'SHADOW_BCLASS', 'SHADOW_DTBITMAP')
 BOOPSI = ('native_to_m68k', 'bobj_of', 'class_slot', 'class_rec', 'mirror_free', 'class_body', 'm68k_class_of', 'm68k_object_of',
-          'forget_object', 'dt_native', 'thunk_dt_NewDTObjectA', 'thunk_dt_DisposeDTObject')
+          'dt_forget', 'forget_object', 'value_to_m68k', 'dt_retire', 'dt_proclayout', 'dt_native', 'dt_log', 'dt_bitmap_out', 'dt_bmh_out',
+          'dt_pens_out', 'thunk_dt_NewDTObjectA', 'thunk_dt_DisposeDTObject', 'dt_raw_userdata', 'thunk_dt_SetDTAttrsA',
+          'thunk_dt_GetDTAttrsA')
 
 
 def run(args, output):

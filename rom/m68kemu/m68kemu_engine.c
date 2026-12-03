@@ -251,7 +251,9 @@ const char *m68k_engine_name(struct M68KEmuContext *ctx)
    Called by the task that holds the program's lock, or before any CPU. */
 void m68k_engine_invalidate(struct M68KEmuContext *ctx)
 {
-    if (ctx->eng_domain)
+    if (ctx->eng_active)
+        ctx->eng_invalidate_pending = TRUE;
+    else if (ctx->eng_domain)
         ctx->eng_ops->invalidate(ctx->eng_domain, 0, M68KENG_INVALIDATE_ALL);
 }
 
@@ -260,7 +262,7 @@ void m68k_engine_report(struct M68KEmuContext *ctx)
 {
     struct M68KEngStats s;
 
-    if (!ctx->eng_domain || !ctx->eng_run)
+    if (!ctx->eng_domain || !ctx->eng_run || ctx->eng_active)
         return;
     memset(&s, 0, sizeof(s));
     s.size_of = sizeof(s);

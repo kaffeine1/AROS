@@ -700,9 +700,9 @@ CHILD_IRQ_ARGS ?=
 test: test-child-irq
 
 test-child-irq:
-	$(PYTHON) "$(TEST_DIR)/regressions/run_child_irq.py" --cxx "$(CXX)" $(CHILD_IRQ_ARGS)
+	$(PYTHON) "$(TEST_DIR)/regressions/run_child_irq.py" --cc "$(CC)" --cxx "$(CXX)" $(CHILD_IRQ_ARGS)
 
 test-child-irq-sanitize:
-	$(PYTHON) "$(TEST_DIR)/regressions/run_child_irq.py" --cxx "$(CXX)" --sanitize $(CHILD_IRQ_ARGS)
+	$(PYTHON) "$(TEST_DIR)/regressions/run_child_irq.py" --cc "$(CC)" --cxx "$(CXX)" --sanitize $(CHILD_IRQ_ARGS)
 
 .PHONY: test-child-irq test-child-irq-sanitize

@@ -24,7 +24,11 @@ struct Node { UBYTE ln_Type; };
 struct Task { struct Node tc_Node; };
 struct MsgPort { int unused; };
 struct Process { struct Task pr_Task; IPTR pr_CLI; struct MsgPort pr_MsgPort; };
+#ifdef FIXTURE_GIL_QUEUE
+#include "gil_type.inc"
+#else
 struct SignalSemaphore { struct Task *ss_Owner; WORD ss_QueueCount; };
+#endif
 struct M68KStructLayout { UWORD shadow_type; };
 struct M68KTaskState
 {
@@ -41,7 +45,11 @@ struct M68KEmuContext
     BOOL low_guard, shadow_full_logged;
     LONG forbid, disable;
     struct Task *emu_task, *this_task;
+#ifdef FIXTURE_GIL_QUEUE
+    struct M68KGil gil;
+#else
     struct SignalSemaphore gil;
+#endif
     struct M68KTaskState tasks[M68KEMU_MAX_TASKS];
     char program_name[32];
     UWORD num_shadows;
@@ -80,11 +88,22 @@ static void record_write32(struct M68KEmuContext *ctx, ULONG addr, ULONG value)
 
 static struct Task *FindTask(CONST_STRPTR name) { assert(!name); return current; }
 #define THUNK_PTR(n) (cpu)
+#ifdef FIXTURE_GIL_QUEUE
+/* This fixture switches native tasks after release. The contended path is
+   exercised by test_execbase_private. */
+static ULONG Wait(ULONG mask) { (void)mask; abort(); }
+static void Signal(struct Task *task, ULONG mask) { (void)task; (void)mask; abort(); }
+static void Forbid(void) {}
+static void Permit(void) {}
+#else
+static void Forbid(void) { abort(); }
+static void Permit(void) { abort(); }
 static void InitSemaphore(struct SignalSemaphore *sem) { sem->ss_Owner = NULL; }
 static void ObtainSemaphore(struct SignalSemaphore *sem)
 { assert(!sem->ss_Owner); sem->ss_Owner = current; }
 static void ReleaseSemaphore(struct SignalSemaphore *sem)
 { assert(sem->ss_Owner == current); sem->ss_Owner = NULL; }
+#endif
 
 static struct M68KTaskState *m68k_ts_find(struct M68KEmuContext *ctx, struct Task *task)
 {
@@ -111,10 +130,10 @@ static void M68KEmu_FreeNestCpus(struct M68KEmuContext *ctx, struct M68KTaskStat
 { (void)ctx; (void)ts; }
 static void m68k_socket_task_end(struct M68KEmuContext *ctx, struct M68KTaskState *ts)
 { (void)ctx; (void)ts; }
+#ifndef SIGF_M68KEMU
 static void FreeSignal(BYTE signal) { (void)signal; abort(); }
+#endif
 static void FreeVec(APTR ptr) { (void)ptr; abort(); }
-static void Forbid(void) { abort(); }
-static void Permit(void) { abort(); }
 static void Remove(struct Node *node) { (void)node; abort(); }
 static void FreeMem(APTR ptr, ULONG bytes) { (void)ptr; (void)bytes; abort(); }
 
